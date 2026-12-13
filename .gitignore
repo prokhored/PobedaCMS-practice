@@ -1,0 +1,12 @@
+node_modules/
+.env
+.env.local
+.env.*.local
+
+# загруженные файлы не коммитим, папку сохраняем
+uploads/*
+!uploads/.gitkeep
+
+*.log
+npm-debug.log*
+.DS_Store
