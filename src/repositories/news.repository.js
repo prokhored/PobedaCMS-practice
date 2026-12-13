@@ -42,6 +42,13 @@ async function findPublishedBySlug(slug) {
   );
 }
 
+async function findPublishedById(id) {
+  return queryOne(
+    `SELECT ${DETAIL_COLUMNS} FROM news n WHERE n.id = ? AND n.status = 'published'`,
+    [id],
+  );
+}
+
 // Теги возвращаются отдельным запросом и раскладываются по новостям в сервисе:
 // так не нужен разбор GROUP_CONCAT и лишние кавычки в SQL.
 async function tagsByNewsIds(ids) {
@@ -83,6 +90,7 @@ module.exports = {
   findPublished,
   countPublished,
   findPublishedBySlug,
+  findPublishedById,
   tagsByNewsIds,
   listTags,
   findTagBySlug,

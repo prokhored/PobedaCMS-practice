@@ -1,7 +1,7 @@
 const newsRepo = require('../repositories/news.repository');
 const newsService = require('../services/news.service');
 const { parsePagination, paginationMeta } = require('../utils/pagination');
-const { parseSlug } = require('../utils/params');
+const { parseSlug, parseId } = require('../utils/params');
 const { ApiError } = require('../utils/api-error');
 
 async function list(req, res) {
@@ -25,8 +25,14 @@ async function list(req, res) {
 }
 
 async function detail(req, res) {
-  const slug = parseSlug(req.params.slug, 'Slug новости');
-  const row = await newsRepo.findPublishedBySlug(slug);
+  // Ссылки на новости в интерфейсе идут по id (/news-item.html?id=), но API
+  // принимает и slug — чисто цифровой параметр однозначно трактуется как id.
+  const key = String(req.params.slug ?? '').trim();
+  const numeric = /^\d+$/.test(key);
+
+  const row = numeric
+    ? await newsRepo.findPublishedById(parseId(key, 'Идентификатор новости'))
+    : await newsRepo.findPublishedBySlug(parseSlug(key, 'Slug новости'));
   if (!row) throw ApiError.notFound('Новость не найдена');
 
   res.json({ data: { ...(await newsService.oneWithTags(row)), content: row.content } });

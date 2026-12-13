@@ -15,10 +15,10 @@ INSERT INTO document_categories (id, name, slug, sort_order) VALUES
 INSERT INTO houses (id, slug, kind, name, city, street, house_number, year_built, floors, total_area, cadastral_number, photo_path, debtors_file, is_active, sort_order) VALUES
 (1, 'amatrosova-4', 'mkd', NULL, 'г. Пермь', 'ул. Александра Матросова', '4', '1966', '5', 5669.40, '59 401 5389/1/1', 'assets/img/houses/AMatrosova-4.jpg', NULL, 1, 1),
 (2, 'amatrosova-6', 'mkd', NULL, 'г. Пермь', 'ул. Александра Матросова', '6', '1971', '5', 6440.15, '59 401 5390/1/1', 'assets/img/houses/AMatrosova-6.jpg', NULL, 1, 2),
-(3, 'bgagarina-107-7', 'mkd', NULL, 'г. Пермь', 'бул. Гагарина', '107/7', '1965', '5', 3608.00, NULL, 'assets/img/houses/BGagarina-107-7.jpeg', NULL, 1, 3),
+(3, 'bgagarina-107-7', 'mkd', NULL, 'г. Пермь', 'бул. Гагарина', '107/7', '1965', '5', 3608.00, NULL, 'assets/img/houses/BGagarina-107-7.jpg', NULL, 1, 3),
 (4, 'ekaterininskaya-119', 'mkd', NULL, 'г. Пермь', 'ул. Екатерининская', '119', '1988', '10', 4742.60, '59:01:4410125:18', 'assets/img/houses/Ekaterininskaya-119.jpg', NULL, 1, 4),
 (5, 'ekaterininskaya-63', 'mkd', NULL, 'г. Пермь', 'ул. Екатерининская', '63', '1976', '5', 2410.70, NULL, 'assets/img/houses/Ekaterininskaya-63.jpg', NULL, 1, 5),
-(6, 'gracheva-10', 'mkd', NULL, 'г. Пермь', 'ул. Грачёва', '10', '2021', '9', 2475.20, NULL, 'assets/img/houses/Gracheva-10.jpg', NULL, 1, 6),
+(6, 'gracheva-10', 'mkd', NULL, 'г. Пермь', 'ул. Грачёва', '10', '2021', '9', 2475.20, '59:01:4311080:25', 'assets/img/houses/Gracheva-10.jpg', NULL, 1, 6),
 (7, 'komsomolskiy-24', 'mkd', NULL, 'г. Пермь', 'пр. Комсомольский', '24', '1961', '5', 4688.30, NULL, 'assets/img/houses/Komsomolskiy-24.jpg', NULL, 1, 7),
 (8, 'komsomolskiy-3', 'mkd', NULL, 'г. Пермь', 'пр. Комсомольский', '3', '1970', '9', 5873.01, NULL, 'assets/img/houses/Komsomolskiy-3.jpg', NULL, 1, 8),
 (9, 'komsomolskiy-31a', 'mkd', NULL, 'г. Пермь', 'пр. Комсомольский', '31А', '1957', '5', 3190.52, NULL, 'assets/img/houses/Komsomolskiy-31a.jpg', NULL, 1, 9),
@@ -34,7 +34,7 @@ INSERT INTO houses (id, slug, kind, name, city, street, house_number, year_built
 (19, 'popova-25', 'mkd', NULL, 'г. Пермь', 'ул. Попова', '25', '1987', '17', 6951.41, NULL, 'assets/img/houses/Popova-25.jpg', NULL, 1, 19),
 (20, 'pushkina-11', 'mkd', NULL, 'г. Пермь', 'ул. Пушкина', '11', '1976', '9', 13255.95, NULL, 'assets/img/houses/Pushkina-11.jpg', NULL, 1, 20),
 (21, 'reshetnikova-24', 'mkd', NULL, 'г. Пермь', 'ул. Решетникова', '24', '2016', '7-11', 14621.90, '59:01:4410030:629', 'assets/img/houses/Reshetnikova-24.jpg', NULL, 1, 21),
-(22, 'sibirskaya-47a', 'building', 'БЦ «Сибирский»', 'г. Пермь', 'ул. Сибирская', '47а', '2005', '7', 5421.67, NULL, 'assets/img/houses/Sibirskaya-47a.jpg', NULL, 1, 22),
+(22, 'sibirskaya-47a', 'building', 'БЦ «Сибирский»', 'г. Пермь', 'ул. Сибирская', '47а', '2005', '7', 5421.67, '59:01:4410168:30', 'assets/img/houses/Sibirskaya-47a.jpg', NULL, 1, 22),
 (23, 'stroiteley-37', 'mkd', NULL, 'г. Пермь', 'ул. Строителей', '37', '2018', '20', 9747.80, '59:01:4410429:180', 'assets/img/houses/Stroiteley-37.jpg', NULL, 1, 23);
 
 -- Документы разделов «Отчётность»
