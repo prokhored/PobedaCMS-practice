@@ -61,18 +61,21 @@
 
   function initForm(formId, path, redirect) {
     const form = document.getElementById(formId);
+    if (!form) return;
     const errorBox = document.getElementById(formId + '-error');
     const button = form.querySelector('button[type="submit"]');
-    button.dataset.label = button.textContent;
+    if (button) button.dataset.label = button.textContent;
 
     form.addEventListener('submit', async (event) => {
       event.preventDefault();
-      errorBox.hidden = true;
+      if (errorBox) { errorBox.hidden = true; }
       const login = form.login.value.trim();
       const password = form.password.value;
       if (!login || !password) {
-        errorBox.textContent = 'Заполните логин и пароль.';
-        errorBox.hidden = false;
+        if (errorBox) {
+          errorBox.textContent = 'Заполните логин и пароль.';
+          errorBox.hidden = false;
+        }
         return;
       }
       setBusy(button, true);
@@ -83,8 +86,10 @@
       } else if (result) {
         showMessage('Готово.', false);
       } else {
-        errorBox.textContent = 'Не удалось. Попробуйте ещё раз.';
-        errorBox.hidden = false;
+        if (errorBox) {
+          errorBox.textContent = 'Не удалось. Попробуйте ещё раз.';
+          errorBox.hidden = false;
+        }
       }
     });
   }
