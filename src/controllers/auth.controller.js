@@ -40,50 +40,81 @@ function readRegistration(body = {}) {
   return { login, password };
 }
 
+function checkLimit(req, res, key, limiter) {
+  const remaining = limiter.remaining(key);
+  if (remaining <= 0) {
+    const retryAfter = limiter.retryAfter(key) || 1;
+    res.set('Retry-After', String(retryAfter));
+    throw ApiError.tooManyRequests(
+      `Слишком много попыток. Повторите через ${retryAfter} секунд.`,
+    );
+  }
+}
+
 async function login(req, res) {
-  loginLimiter(req, res, async () => {
-    const { login, password } = readCredentials(req.body);
-    const user = await usersRepo.findByLogin(login);
-    if (!user || !user.is_active) {
-      throw ApiError.unauthorized('Неверный логин или пароль');
-    }
-    const ok = await bcrypt.compare(password, user.password_hash);
-    if (!ok) throw ApiError.unauthorized('Неверный логин или пароль');
-    req.session.user = publicUser(user);
-    await usersRepo.touchLastLogin(user.id);
-    res.json({ user: publicUser(user), redirect: user.role === 'admin' ? '/admin/index.html' : '/personal.html' });
+  const key = loginKey(req, String(req.body.login ?? ''));
+  checkLimit(req, res, key, loginLimiter);
+
+  loginLimiter.hit(key);
+
+  const { login, password } = readCredentials(req.body);
+  const user = await usersRepo.findByLogin(login);
+  if (!user || !user.is_active) {
+    throw ApiError.unauthorized('Неверный логин или пароль');
+  }
+  const ok = await bcrypt.compare(password, user.password_hash);
+  if (!ok) throw ApiError.unauthorized('Неверный логин или пароль');
+
+  loginLimiter.reset(key);
+  req.session.user = publicUser(user);
+  await usersRepo.touchLastLogin(user.id);
+  res.json({
+    data: {
+      user: publicUser(user),
+      redirect: user.role === 'admin' ? '/admin/index.html' : '/personal.html',
+      csrf_token: req.session.csrfToken,
+    },
   });
 }
 
 async function register(req, res) {
-  registerLimiter(req, res, async () => {
-    const { login, password } = readRegistration(req.body);
-    if (await usersRepo.findByLogin(login)) {
-      throw ApiError.validation({ login: 'Пользователь с таким логином уже есть' });
-    }
-    const passwordHash = await bcrypt.hash(password, 10);
-    const id = await usersRepo.create({ login, passwordHash, role: 'editor' });
-    req.session.user = { id, login, role: 'editor' };
-    res.status(201).json({ user: { id, login, role: 'editor' }, redirect: '/personal.html' });
+  const key = clientIp(req);
+  checkLimit(req, res, key, registerLimiter);
+
+  registerLimiter.hit(key);
+
+  const { login, password } = readRegistration(req.body);
+  if (await usersRepo.findByLogin(login)) {
+    throw ApiError.validation({ login: 'Пользователь с таким логином уже есть' });
+  }
+  const passwordHash = await bcrypt.hash(password, 10);
+  const id = await usersRepo.create({ login, passwordHash, role: 'editor' });
+  req.session.user = { id, login, role: 'editor' };
+  res.status(201).json({
+    data: {
+      user: { id, login, role: 'editor' },
+      redirect: '/personal.html',
+      csrf_token: req.session.csrfToken,
+    },
   });
 }
 
 async function logout(req, res) {
   req.session.destroy(() => {
     res.clearCookie(COOKIE_NAME);
-    res.json({ ok: true });
+    res.json({ data: { ok: true } });
   });
 }
 
 async function me(req, res) {
   const user = req.session?.user;
   if (!user) return res.status(401).json({ error: 'Не авторизован' });
-  res.json({ user });
+  res.json({ data: { user, csrf_token: req.session.csrfToken } });
 }
 
 function csrf(req, res) {
   ensureToken(req);
-  res.json({ csrfToken: req.session.csrfToken });
+  res.json({ data: { csrf_token: req.session.csrfToken } });
 }
 
 module.exports = { login, register, logout, me, csrf, loginLimiter, registerLimiter };

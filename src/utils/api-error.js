@@ -32,6 +32,10 @@ class ApiError extends Error {
   static conflict(message = 'Запись уже существует') {
     return new ApiError(409, 'conflict', message);
   }
+
+  static tooManyRequests(message = 'Слишком много запросов, попробуйте позже') {
+    return new ApiError(429, 'too_many_requests', message);
+  }
 }
 
 module.exports = { ApiError };
