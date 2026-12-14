@@ -7,6 +7,7 @@ const router = express.Router();
 
 router.get('/csrf', auth.csrf);
 router.post('/login', csrfProtection, auth.login);
+router.post('/register', csrfProtection, auth.register);
 router.post('/logout', csrfProtection, auth.logout);
 router.get('/me', auth.me);
 

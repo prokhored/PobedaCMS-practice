@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Личный кабинет — УК «ПОБЕДА»</title>
-<meta name="description" content="Управляющая компания «ПОБЕДА», Пермь: новости, дома в управлении, отчётность, заявка жильца.">
+<meta name="description" content="Управляющая компания «ПОБЕДА», Пермь: вход в личный кабинет и регистрация.">
 <link rel="stylesheet" href="/assets/css/style.css">
 </head>
 <body>
@@ -12,7 +12,7 @@
 
 <div id="header"><div class="page-width">
   <h1 id="page-title"><a href="/"><b>Управляющая компания <span class="green">«ПОБЕДА»</span></b></a></h1>
-  <div id="logged-as"><a href="/personal.html">Авторизация</a></div>
+  <div id="logged-as"><a href="/personal.html">Войти</a></div>
   <form id="search-form" action="/search.html" method="get" role="search">
     <label for="search-form-q" id="lbl">Поиск по сайту</label>
     <input type="text" name="q" id="search-form-q" autocomplete="off">
@@ -30,27 +30,12 @@
           <li><a href="/policy.html">Политика конфиденциальности</a></li>
         </ul>
       </li>
-      <li><a href="/documents.html">Отчётность</a>
-        <ul>
-          <li><a href="/documents.html?category=dokumenty">Документы</a></li>
-          <li><a href="/documents.html?category=tarify">Тарифы</a></li>
-          <li><a href="/documents.html?category=regionalnyy-operator">Региональный оператор</a></li>
-          <li><a href="/documents.html?category=kapitalnyy-remont">Капитальный ремонт</a></li>
-        </ul>
-      </li>
+      <li><a href="/documents.html">Отчётность</a></li>
       <li><a href="/news.html">Новости</a></li>
       <li><a href="/appeal.html">Заявка жильца</a></li>
-      <li><a href="/residents.html">Информация</a>
-        <ul>
-          <li><a href="/residents.html#pasportnyy-stol">Паспортный стол</a></li>
-          <li><a href="/residents.html#pozharnaya-bezopasnost">Пожарная безопасность</a></li>
-          <li><a href="/residents.html#pravila-prozhivaniya">Правила проживания</a></li>
-          <li><a href="/houses.html">Дома в управлении</a></li>
-          <li><a href="/residents.html#kozyrki">Козырьки</a></li>
-          <li><a href="/residents.html#gazovoe-oborudovanie">Газовое оборудование</a></li>
-        </ul>
-      </li>
-      <li><a href="/personal.html">Личный кабинет</a></li>
+      <li><a href="/residents.html">Информация</a></li>
+      <li><a href="/houses.html">Дома в управлении</a></li>
+      <li class="current"><a href="/personal.html">Личный кабинет</a></li>
     </ul>
   </div>
   <div id="header-date-now"><a href="/">сегодня<br><em></em></a></div>
@@ -58,26 +43,48 @@
 
 <div id="content" class="layout-single"><div class="page-width">
 <h2 id="pagetitle">Личный кабинет</h2>
-<div class="form-message">
-  Демонстрационный экран. Вход не выполняется, данные не отправляются и не сохраняются.
+
+<div class="login-card" style="max-width:420px;margin:0 auto;">
+  <h2>Вход / регистрация</h2>
+
+  <div class="tabs">
+    <a href="#login" class="tab-link active" data-tab="login">Вход</a>
+    <a href="#register" class="tab-link" data-tab="register">Регистрация</a>
+  </div>
+
+  <div class="tab-panel active" id="panel-login">
+    <form id="login-form" novalidate>
+      <div class="form-field">
+        <label for="personal-login">Логин</label>
+        <input type="text" id="personal-login" name="login" autocomplete="username" required>
+      </div>
+      <div class="form-field">
+        <label for="personal-password">Пароль</label>
+        <input type="password" id="personal-password" name="password" autocomplete="current-password" required>
+      </div>
+      <p class="form-message error" id="login-error" hidden></p>
+      <button type="submit" class="button">Войти</button>
+    </form>
+  </div>
+
+  <div class="tab-panel" id="panel-register">
+    <form id="register-form" novalidate>
+      <div class="form-field">
+        <label for="reg-login">Логин</label>
+        <input type="text" id="reg-login" name="login" autocomplete="username" required>
+      </div>
+      <div class="form-field">
+        <label for="reg-password">Пароль</label>
+        <input type="password" id="reg-password" name="password" autocomplete="new-password" required>
+      </div>
+      <p class="form-message error" id="register-error" hidden></p>
+      <button type="submit" class="button">Создать аккаунт</button>
+    </form>
+  </div>
+
+  <p class="muted" style="text-align:center;"><a href="/">← Вернуться на сайт</a></p>
 </div>
-<div class="personal-demo">
-  <form onsubmit="return false;">
-    <div class="form-field">
-      <label for="personal-login">Логин</label>
-      <input type="text" id="personal-login" disabled placeholder="demo">
-    </div>
-    <div class="form-field">
-      <label for="personal-password">Пароль</label>
-      <input type="password" id="personal-password" disabled placeholder="demo">
-    </div>
-    <button type="button" disabled>Войти</button>
-  </form>
-  <p class="muted">Личный кабинет, квитанции и оплата на реальном сайте реализованы на другой платформе и требуют
-    авторизации собственника. В учебном проекте интеграция с ними не выполняется.</p>
-  <p><a class="button secondary" href="https://www.pobeda-perm.ru/personal/" target="_blank" rel="noopener">Перейти в личный кабинет на pobeda-perm.ru</a></p>
-  <p class="muted">Оплата на реальном сайте принимается через НКО «МОНЕТА» (ООО).</p>
-</div>
+
 <div class="cleaner"></div></div></div>
 
 <div id="sub"><div class="page-width">
@@ -122,5 +129,6 @@
 </div></div>
 <script src="/assets/js/api.js"></script>
 <script src="/assets/js/layout.js"></script>
+<script src="/assets/js/personal.js"></script>
 </body>
 </html>

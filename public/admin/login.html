@@ -13,20 +13,44 @@
     <h1 class="login-brand">Управляющая компания <span>«Победа»</span></h1>
     <p class="login-subtitle">Вход в панель управления сайтом</p>
 
-    <form id="login-form" novalidate>
-      <div class="field">
-        <label for="login">Логин</label>
-        <input type="text" id="login" name="login" autocomplete="username" required>
-      </div>
-      <div class="field">
-        <label for="password">Пароль</label>
-        <input type="password" id="password" name="password" autocomplete="current-password" required>
-      </div>
+    <div class="tabs">
+      <a href="#login" class="tab-link active" data-tab="login">Вход</a>
+      <a href="#register" class="tab-link" data-tab="register">Регистрация</a>
+    </div>
 
-      <p class="form-error" id="login-error" hidden></p>
+    <div class="tab-panel active" id="panel-login">
+      <form id="login-form" novalidate>
+        <div class="field">
+          <label for="login">Логин</label>
+          <input type="text" id="login" name="login" autocomplete="username" required>
+        </div>
+        <div class="field">
+          <label for="password">Пароль</label>
+          <input type="password" id="password" name="password" autocomplete="current-password" required>
+        </div>
 
-      <button class="btn" type="submit" id="login-submit">Войти</button>
-    </form>
+        <p class="form-error" id="login-error" hidden></p>
+
+        <button class="btn" type="submit" id="login-submit">Войти</button>
+      </form>
+    </div>
+
+    <div class="tab-panel" id="panel-register">
+      <form id="register-form" novalidate>
+        <div class="field">
+          <label for="reg-login">Логин</label>
+          <input type="text" id="reg-login" name="login" autocomplete="username" required>
+        </div>
+        <div class="field">
+          <label for="reg-password">Пароль</label>
+          <input type="password" id="reg-password" name="password" autocomplete="new-password" required>
+        </div>
+
+        <p class="form-error" id="register-error" hidden></p>
+
+        <button class="btn" type="submit" id="register-submit">Создать аккаунт</button>
+      </form>
+    </div>
 
     <p class="login-footer"><a href="/">← Вернуться на сайт</a></p>
   </div>
