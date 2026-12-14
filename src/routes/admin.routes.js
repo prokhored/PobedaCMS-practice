@@ -4,6 +4,7 @@ const multer = require('multer');
 const news = require('../controllers/admin/news.admin.controller');
 const houses = require('../controllers/admin/houses.admin.controller');
 const documents = require('../controllers/admin/documents.admin.controller');
+const appeals = require('../controllers/admin/appeals.admin.controller');
 const { requireAuth } = require('../middleware/auth');
 const { csrfForUnsafe } = require('../middleware/csrf');
 const { MAX_FILE_SIZE } = require('../services/upload.service');
@@ -40,5 +41,10 @@ router.post('/documents', upload.single('file'), documents.create);
 router.get('/documents/:id', documents.detail);
 router.put('/documents/:id', upload.single('file'), documents.update);
 router.delete('/documents/:id', documents.remove);
+
+// Заявки только читаются и меняют статус: создаёт их посетитель сайта.
+router.get('/appeals', appeals.list);
+router.get('/appeals/:id', appeals.detail);
+router.patch('/appeals/:id/status', appeals.changeStatus);
 
 module.exports = router;

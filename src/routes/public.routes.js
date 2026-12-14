@@ -6,6 +6,7 @@ const documents = require('../controllers/documents.controller');
 const pages = require('../controllers/pages.controller');
 const search = require('../controllers/search.controller');
 const settings = require('../controllers/settings.controller');
+const appeals = require('../controllers/appeals.controller');
 
 const router = express.Router();
 
@@ -27,6 +28,9 @@ router.get('/categories', documents.categories);
 
 router.get('/pages', pages.list);
 router.get('/pages/:slug', pages.detail);
+
+// Приём заявки с формы на сайте: открытый POST, защищён honeypot и лимитом.
+router.post('/appeals', appeals.create);
 
 router.get('/search', search.search);
 router.get('/settings', settings.get);
