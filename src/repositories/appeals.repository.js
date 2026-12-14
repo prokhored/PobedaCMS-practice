@@ -1,7 +1,7 @@
 const { query, queryOne } = require('../config/database');
 
 const COLUMNS = `a.id, a.public_id, a.full_name, a.phone, a.house_id, a.address_text,
-                 a.category, a.message, a.consent, a.status, a.processed_by,
+                 a.category, a.message, a.scheduled_at, a.consent, a.status, a.processed_by,
                  a.processed_at, a.created_at, a.updated_at`;
 
 // В админке нужен адрес дома и логин оператора — берём их сразу в запросе,
@@ -68,11 +68,12 @@ async function publicIdExists(publicId) {
 async function create(data) {
   const result = await query(
     `INSERT INTO appeals (public_id, full_name, phone, house_id, address_text,
-                          category, message, consent, status, source_ip, user_agent)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'new', INET6_ATON(?), ?)`,
+                          category, message, scheduled_at, consent, status, source_ip, user_agent)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'new', INET6_ATON(?), ?)`,
     [
       data.public_id, data.full_name, data.phone, data.house_id, data.address_text,
-      data.category, data.message, data.consent ? 1 : 0,
+      data.category, data.message, data.scheduled_at || null,
+      data.consent ? 1 : 0,
       data.source_ip || null, data.user_agent || null,
     ],
   );

@@ -19,6 +19,13 @@
     content.innerHTML = item.content || '';
     box.appendChild(content);
 
+    if (/^https?:\/\//.test(item.source_url || '')) {
+      box.appendChild(el('p', { class: 'news-source' }, [
+        el('span', { class: 'muted', text: 'Источник: ' }),
+        el('a', { href: item.source_url, text: item.source_url, target: '_blank', rel: 'nofollow noopener' }),
+      ]));
+    }
+
     if (item.tags.length) {
       box.appendChild(el('div', { class: 'news-tags' }, [
         el('span', { class: 'muted', text: 'Темы: ' }),

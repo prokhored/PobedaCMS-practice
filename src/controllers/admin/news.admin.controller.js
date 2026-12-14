@@ -15,6 +15,7 @@ function adminView(row, tags = []) {
     title: row.title,
     excerpt: row.excerpt,
     content: row.content,
+    source_url: row.source_url,
     status: row.status,
     published_at: row.published_at,
     created_at: row.created_at,
@@ -75,6 +76,10 @@ function readPayload(body, current = null) {
   const title = v.requiredString(body.title, { label: 'Заголовок', min: 3, max: 255 }, errors, 'title');
   const excerpt = v.optionalString(body.excerpt, { label: 'Краткое описание', max: 500 }, errors, 'excerpt');
   const content = v.requiredString(body.content, { label: 'Текст новости', min: 1, max: 200000 }, errors, 'content');
+  const sourceUrl = v.optionalString(body.source_url, { label: 'Ссылка на источник', max: 500 }, errors, 'source_url');
+  if (sourceUrl && !/^https?:\/\//.test(sourceUrl)) {
+    errors.add('source_url', 'Ссылка на источник: начните с http:// или https://');
+  }
   const status = v.oneOf(body.status, STATUSES, { label: 'Статус' }, errors, 'status', 'draft');
   let publishedAt = v.dateTimeOrNull(body.published_at, { label: 'Дата публикации' }, errors, 'published_at');
 
@@ -86,7 +91,7 @@ function readPayload(body, current = null) {
 
   errors.throwIfAny();
 
-  return { title, excerpt, content, status, published_at: publishedAt };
+  return { title, excerpt, content, source_url: sourceUrl, status, published_at: publishedAt };
 }
 
 async function list(req, res) {

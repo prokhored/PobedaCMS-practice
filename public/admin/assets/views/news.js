@@ -175,6 +175,7 @@
         name: 'tags',
         value: (current.tags || []).map((tag) => tag.name).join(', '),
       });
+      const sourceInput = A.textInput({ name: 'source_url', value: current.source_url || '' });
       const statusSelect = A.selectInput({
         name: 'status',
         options: [['draft', 'Черновик'], ['published', 'Опубликовано']],
@@ -204,6 +205,11 @@
           span: 2,
           hint: 'Через запятую, например: ЖКХ, тарифы ЖКХ',
         }),
+        A.field('Источник (ссылка)', sourceInput, {
+          name: 'source_url',
+          span: 2,
+          hint: 'Необязательно. Адрес страницы-источника, начинается с https://',
+        }),
         A.field('Дата публикации', publishedInput, {
           name: 'published_at',
           hint: 'Для опубликованной новости заполнится автоматически, если оставить пустым.',
@@ -221,6 +227,7 @@
             slug: values.slug.trim(),
             excerpt: values.excerpt,
             content: values.content,
+            source_url: values.source_url.trim(),
             status: values.status,
             published_at: values.published_at,
             tags: values.tags.split(',').map((tag) => tag.trim()).filter(Boolean),

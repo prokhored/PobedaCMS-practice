@@ -38,6 +38,7 @@ function readPayload(body) {
 
   const houseId = v.integerOrNull(body.house_id, { label: 'Дом', min: 1 }, errors, 'house_id');
   const addressText = v.optionalString(body.address_text, { label: 'Адрес', max: 255 }, errors, 'address_text');
+  const scheduledAt = v.dateTimeOrNull(body.scheduled_at, { label: 'Желаемая дата и время приезда мастера' }, errors, 'scheduled_at');
 
   // Адрес нужен хоть в каком-то виде: дом из списка или свободный текст.
   if (!houseId && !addressText) {
@@ -59,6 +60,7 @@ function readPayload(body) {
     message,
     house_id: houseId,
     address_text: addressText,
+    scheduled_at: scheduledAt,
     // Проверка выше гарантирует согласие, поэтому здесь всегда 1.
     consent: 1,
   };

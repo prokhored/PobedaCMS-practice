@@ -35,7 +35,7 @@ async function detail(req, res) {
     : await newsRepo.findPublishedBySlug(parseSlug(key, 'Slug новости'));
   if (!row) throw ApiError.notFound('Новость не найдена');
 
-  res.json({ data: { ...(await newsService.oneWithTags(row)), content: row.content } });
+  res.json({ data: { ...(await newsService.oneWithTags(row)), content: row.content, source_url: row.source_url } });
 }
 
 async function tags(req, res) {

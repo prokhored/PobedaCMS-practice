@@ -175,6 +175,9 @@
           ['Телефон', current.phone],
           ['Адрес', addressOf(current)],
           ['Категория', CATEGORY_LABELS[current.category] || current.category],
+          current.scheduled_at
+            ? ['Желаемое время приезда', A.fmtDateTime(current.scheduled_at)]
+            : null,
           ['Согласие', current.consent ? 'получено' : 'нет'],
           ['Обработана', current.processed_by
             ? `${A.fmtDateTime(current.processed_at)} · ${current.processed_by.login}`

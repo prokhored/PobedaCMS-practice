@@ -1,7 +1,7 @@
 const { query, queryOne } = require('../config/database');
 
 const LIST_COLUMNS = 'n.id, n.slug, n.title, n.excerpt, n.status, n.published_at';
-const DETAIL_COLUMNS = `${LIST_COLUMNS}, n.content, n.created_at, n.updated_at`;
+const DETAIL_COLUMNS = `${LIST_COLUMNS}, n.content, n.source_url, n.created_at, n.updated_at`;
 
 // Список только опубликованных новостей. Фильтр по тегу — по slug тега.
 async function findPublished({ limit, offset, tagSlug }) {
@@ -144,9 +144,9 @@ async function slugExists(slug, exceptId = 0) {
 
 async function create(data) {
   const result = await query(
-    `INSERT INTO news (slug, title, excerpt, content, status, published_at)
-     VALUES (?, ?, ?, ?, ?, ?)`,
-    [data.slug, data.title, data.excerpt, data.content, data.status, data.published_at],
+    `INSERT INTO news (slug, title, excerpt, content, source_url, status, published_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?)`,
+    [data.slug, data.title, data.excerpt, data.content, data.source_url, data.status, data.published_at],
   );
   return result.insertId;
 }
@@ -154,9 +154,9 @@ async function create(data) {
 async function update(id, data) {
   await query(
     `UPDATE news
-        SET slug = ?, title = ?, excerpt = ?, content = ?, status = ?, published_at = ?
+        SET slug = ?, title = ?, excerpt = ?, content = ?, source_url = ?, status = ?, published_at = ?
       WHERE id = ?`,
-    [data.slug, data.title, data.excerpt, data.content, data.status, data.published_at, id],
+    [data.slug, data.title, data.excerpt, data.content, data.source_url, data.status, data.published_at, id],
   );
 }
 

@@ -54,6 +54,7 @@
       phone: String(data.get('phone') || '').trim(),
       house_id: data.get('house_id') ? Number(data.get('house_id')) : null,
       address_text: String(data.get('address_text') || '').trim(),
+      scheduled_at: String(data.get('scheduled_at') || '').trim() || null,
       category: String(data.get('category') || ''),
       message: String(data.get('message') || '').trim(),
       consent: data.get('consent') === 'on',
