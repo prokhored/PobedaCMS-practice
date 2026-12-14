@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Вход в админку — УК «Победа»</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="stylesheet" href="/admin/assets/admin.css">
+</head>
+<body>
+<div class="login-page">
+  <div class="login-card">
+    <h1 class="login-brand">Управляющая компания <span>«Победа»</span></h1>
+    <p class="login-subtitle">Вход в панель управления сайтом</p>
+
+    <form id="login-form" novalidate>
+      <div class="field">
+        <label for="login">Логин</label>
+        <input type="text" id="login" name="login" autocomplete="username" required>
+      </div>
+      <div class="field">
+        <label for="password">Пароль</label>
+        <input type="password" id="password" name="password" autocomplete="current-password" required>
+      </div>
+
+      <p class="form-error" id="login-error" hidden></p>
+
+      <button class="btn" type="submit" id="login-submit">Войти</button>
+    </form>
+
+    <p class="login-footer"><a href="/">← Вернуться на сайт</a></p>
+  </div>
+</div>
+
+<script src="/admin/assets/core.js"></script>
+<script src="/admin/assets/login.js"></script>
+</body>
+</html>

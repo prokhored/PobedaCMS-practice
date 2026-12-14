@@ -1,16 +1,42 @@
 const path = require('path');
 const express = require('express');
+const helmet = require('helmet');
 
 const database = require('./config/database');
+const { createSessionMiddleware } = require('./config/session');
+const { attachUser, requireAdminPage } = require('./middleware/auth');
 const publicRoutes = require('./routes/public.routes');
+const authRoutes = require('./routes/auth.routes');
+const adminRoutes = require('./routes/admin.routes');
 const { ApiError } = require('./utils/api-error');
 
 const PUBLIC_DIR = path.join(__dirname, '..', 'public');
+const UPLOADS_DIR = path.join(__dirname, '..', 'uploads');
 
 function createApp() {
   const app = express();
 
   app.disable('x-powered-by');
+
+  // За nginx: без этого req.ip и req.secure будут указывать на прокси.
+  app.set('trust proxy', 1);
+
+  app.use(helmet({
+    contentSecurityPolicy: {
+      directives: {
+        defaultSrc: ["'self'"],
+        // Текст новостей приходит из CMS и может содержать youtube-вставки.
+        frameSrc: ['https://www.youtube.com', 'https://www.youtube-nocookie.com'],
+        // blob: нужен для предпросмотра только что выбранного фото в админке.
+        imgSrc: ["'self'", 'data:', 'blob:'],
+        scriptSrc: ["'self'"],
+        styleSrc: ["'self'", "'unsafe-inline'"],
+        objectSrc: ["'none'"],
+        baseUri: ["'self'"],
+        formAction: ["'self'"],
+      },
+    },
+  }));
 
   app.use(express.json({ limit: '100kb' }));
   app.use(express.urlencoded({ extended: false, limit: '100kb' }));
@@ -29,6 +55,11 @@ function createApp() {
     }
   });
 
+  app.use(createSessionMiddleware());
+  app.use(attachUser);
+
+  app.use('/api/auth', authRoutes);
+  app.use('/api/admin', adminRoutes);
   app.use('/api', publicRoutes);
 
   app.use('/api', (req, res) => {
@@ -36,6 +67,14 @@ function createApp() {
       error: { code: 'not_found', message: 'Маршрут API не найден' },
     });
   });
+
+  // Загруженные администратором фото и документы.
+  app.use('/uploads', express.static(UPLOADS_DIR, { maxAge: '7d', fallthrough: true }));
+
+  // Админку отдаём только после входа: без сессии — редирект на форму входа.
+  app.get('/admin', requireAdminPage);
+  app.get('/admin/', requireAdminPage);
+  app.get('/admin/index.html', requireAdminPage);
 
   app.use(express.static(PUBLIC_DIR, { extensions: ['html'] }));
 
@@ -59,6 +98,17 @@ function createApp() {
     if (err.type === 'entity.parse.failed') {
       return res.status(400).json({
         error: { code: 'invalid_json', message: 'Тело запроса не является корректным JSON' },
+      });
+    }
+
+    // Ошибки multer: слишком большой файл и лишнее поле приходят с code.
+    if (err.name === 'MulterError') {
+      const tooLarge = err.code === 'LIMIT_FILE_SIZE';
+      return res.status(tooLarge ? 413 : 400).json({
+        error: {
+          code: tooLarge ? 'payload_too_large' : 'upload_error',
+          message: tooLarge ? 'Файл больше 10 МБ' : 'Не удалось принять файл',
+        },
       });
     }
 
