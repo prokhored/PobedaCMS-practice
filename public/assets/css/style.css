@@ -11,12 +11,16 @@ body {
   height: 100%;
 }
 
+/* Колонка на всю высоту окна: подвал прижимается к низу, даже если
+   контента на странице меньше экрана (см. правила для #sub и #footer). */
 body {
   margin: 0;
   padding: 0;
   font: 12px/15px Arial, Helvetica, sans-serif;
   color: #666;
   background: #fff;
+  display: flex;
+  flex-direction: column;
 }
 
 img {
@@ -106,6 +110,17 @@ em,
   min-height: 100%;
   width: 100%;
   position: relative;
+  /* Растягиваем обёртку на всю высоту body и передаём растяжение .page-inner. */
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+}
+
+/* .page-inner — единственный ребёнок обёртки; он держит шапку, контент и подвал. */
+.page-inner {
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
 }
 
 #header {
@@ -888,6 +903,9 @@ button:hover,
   background: #34363e;
   color: #aaacb0;
   padding: 10px 0 20px;
+  /* Блок контактов — часть подвала: свободное место страницы уходит наверх,
+     чтобы тёмная полоса с копирайтом прижималась к низу окна. */
+  margin-top: auto;
 }
 
 #sub a {
@@ -981,6 +999,17 @@ button:hover,
   padding: 14px 0;
   position: relative;
   z-index: 2;
+}
+
+/* На странице без блока контактов вниз прижимается сам подвал.
+   Если #sub есть, свободное место уже занято им — отступ подвала обнуляем,
+   иначе пустота поделилась бы между двумя блоками. */
+#footer {
+  margin-top: auto;
+}
+
+#sub + #footer {
+  margin-top: 0;
 }
 
 #footer .page-width {
