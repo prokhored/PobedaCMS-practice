@@ -2126,7 +2126,7 @@ INSERT INTO site_settings (setting_key, setting_value) VALUES
 ('phone_emergency', '212 40 58'),
 ('email', 'pobeda.uk.perm@gmail.com'),
 ('address', '614015, г. Пермь, ул. Пермская, д. 64, эт. 2, оф. 21'),
-('vk_url', 'https://vk.com/ukpobeda'),
+('vk_url', 'https://vk.com/ukpobeda');
 
 -- Демонстрационные заявки жильцов (вымышленные данные)
 INSERT INTO appeals (public_id, full_name, phone, house_id, address_text, category, message, consent, status, source_ip, created_at, processed_at) VALUES
