@@ -51,4 +51,9 @@ function clientIp(req) {
   return req.ip || req.socket?.remoteAddress || 'unknown';
 }
 
-module.exports = { createLimiter, clientIp };
+// Тестам нужно начинать с чистых счётчиков.
+function clearAll() {
+  buckets.clear();
+}
+
+module.exports = { createLimiter, clientIp, clearAll };

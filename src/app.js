@@ -3,7 +3,7 @@ const express = require('express');
 const helmet = require('helmet');
 
 const database = require('./config/database');
-const { createSessionMiddleware } = require('./config/session');
+const { createSessionStore, createSessionMiddleware } = require('./config/session');
 const { attachUser, requireAdminPage } = require('./middleware/auth');
 const publicRoutes = require('./routes/public.routes');
 const authRoutes = require('./routes/auth.routes');
@@ -55,7 +55,11 @@ function createApp() {
     }
   });
 
-  app.use(createSessionMiddleware());
+  // Store храним в приложении: при остановке сервера и в тестах его нужно закрыть,
+  // иначе интервал очистки сессий держит процесс живым.
+  const sessionStore = createSessionStore();
+  app.locals.sessionStore = sessionStore;
+  app.use(createSessionMiddleware(sessionStore));
   app.use(attachUser);
 
   app.use('/api/auth', authRoutes);

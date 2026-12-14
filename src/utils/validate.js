@@ -72,6 +72,19 @@ function decimalOrNull(value, { label }, errors, name) {
   return Math.round(number * 100) / 100;
 }
 
+// Date молча переносит 31 февраля на март, поэтому после разбора сверяем
+// компоненты обратно: так отсекаются несуществующие даты и часы «25:00».
+function isRealDateTime(year, month, day, hours, minutes, seconds) {
+  const probe = new Date(`${year}-${month}-${day}T${hours}:${minutes}:${seconds}`);
+  return !Number.isNaN(probe.getTime())
+    && probe.getFullYear() === Number(year)
+    && probe.getMonth() + 1 === Number(month)
+    && probe.getDate() === Number(day)
+    && probe.getHours() === Number(hours)
+    && probe.getMinutes() === Number(minutes)
+    && probe.getSeconds() === Number(seconds);
+}
+
 // Принимаем и «2026-12-14T09:30», и «2026-12-14 09:30», и пустую строку.
 // Возвращаем строку для MySQL в локальном времени или null.
 function dateTimeOrNull(value, { label }, errors, name) {
@@ -83,8 +96,7 @@ function dateTimeOrNull(value, { label }, errors, name) {
     return null;
   }
   const [, year, month, day, hours = '00', minutes = '00', seconds = '00'] = match;
-  const probe = new Date(`${year}-${month}-${day}T${hours}:${minutes}:${seconds}`);
-  if (Number.isNaN(probe.getTime())) {
+  if (!isRealDateTime(year, month, day, hours, minutes, seconds)) {
     errors.add(name, `${label}: такой даты не существует`);
     return null;
   }
@@ -94,8 +106,13 @@ function dateTimeOrNull(value, { label }, errors, name) {
 function dateOrNull(value, { label }, errors, name) {
   const text = String(value ?? '').trim();
   if (!text) return null;
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(text) || Number.isNaN(new Date(text).getTime())) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(text)) {
     errors.add(name, `${label}: укажите дату в формате ГГГГ-ММ-ДД`);
+    return null;
+  }
+  const [year, month, day] = text.split('-');
+  if (!isRealDateTime(year, month, day, '00', '00', '00')) {
+    errors.add(name, `${label}: такой даты не существует`);
     return null;
   }
   return text;

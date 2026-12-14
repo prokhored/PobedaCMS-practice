@@ -13,8 +13,12 @@ function parseSlug(value, label = 'Идентификатор') {
 }
 
 function parseId(value, label = 'Идентификатор') {
-  const id = Number.parseInt(value, 10);
-  if (!Number.isInteger(id) || id <= 0) {
+  const text = String(value ?? '').trim();
+  // Только цифры: parseInt принял бы «1.5x» за 1, а такой id в URL — ошибка клиента.
+  if (!/^\d+$/.test(text)) throw ApiError.badRequest(`${label} указан неверно`);
+
+  const id = Number.parseInt(text, 10);
+  if (!Number.isSafeInteger(id) || id <= 0) {
     throw ApiError.badRequest(`${label} указан неверно`);
   }
   return id;

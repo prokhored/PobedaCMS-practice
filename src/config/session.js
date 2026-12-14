@@ -21,8 +21,10 @@ function sessionSecret() {
   return crypto.randomBytes(32).toString('hex');
 }
 
-function createSessionMiddleware() {
-  const store = new MySQLStore({
+// Хранилище создаётся отдельно от middleware: приложению оно нужно,
+// чтобы закрыть его при остановке, а тестам — чтобы процесс завершился.
+function createSessionStore() {
+  return new MySQLStore({
     host: process.env.DB_HOST || '127.0.0.1',
     port: Number(process.env.DB_PORT) || 3306,
     user: process.env.DB_USER || 'pobeda',
@@ -39,7 +41,9 @@ function createSessionMiddleware() {
     clearExpired: true,
     checkExpirationInterval: 15 * 60 * 1000,
   });
+}
 
+function createSessionMiddleware(store) {
   return session({
     name: COOKIE_NAME,
     secret: sessionSecret(),
@@ -56,4 +60,9 @@ function createSessionMiddleware() {
   });
 }
 
-module.exports = { createSessionMiddleware, SESSION_MAX_AGE, COOKIE_NAME };
+module.exports = {
+  createSessionStore,
+  createSessionMiddleware,
+  SESSION_MAX_AGE,
+  COOKIE_NAME,
+};
