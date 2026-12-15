@@ -182,7 +182,7 @@
           ['Обработана', current.processed_by
             ? `${A.fmtDateTime(current.processed_at)} · ${current.processed_by.login}`
             : '—'],
-        ].forEach(([label, value]) => {
+        ].filter(Boolean).forEach(([label, value]) => {
           info.append(
             A.el('div', { class: 'detail-label', text: label }),
             A.el('div', { class: 'detail-value', text: String(value) }),
