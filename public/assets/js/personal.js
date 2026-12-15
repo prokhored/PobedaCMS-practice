@@ -13,7 +13,7 @@
         credentials: 'same-origin',
       });
       const payload = await response.json().catch(() => ({}));
-      csrfToken = payload.csrfToken || payload.csrf_token || '';
+      csrfToken = payload.csrfToken || payload.csrf_token || payload.data?.csrf_token || '';
     } catch {
       // токен получится позже — сервер вернёт ошибку CSRF при отправке
     }
@@ -81,9 +81,13 @@
       setBusy(button, true);
       const result = await request('POST', path, { login, password });
       setBusy(button, false);
-      if (result && result.redirect) {
-        window.location.replace(result.redirect);
-      } else if (result) {
+      const data = result && result.data ? result.data : result;
+      if (data && data.csrf_token) {
+        csrfToken = data.csrf_token;
+      }
+      if (data && data.redirect) {
+        window.location.replace(data.redirect);
+      } else if (data) {
         showMessage('Готово.', false);
       } else {
         if (errorBox) {
