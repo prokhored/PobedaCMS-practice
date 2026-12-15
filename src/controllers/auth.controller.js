@@ -33,11 +33,19 @@ function readCredentials(body = {}) {
 function readRegistration(body = {}) {
   const login = String(body.login ?? '').trim();
   const password = String(body.password ?? '');
+  const email = String(body.email ?? '').trim();
+  const firstName = String(body.first_name ?? '').trim();
+  const lastName = String(body.last_name ?? '').trim();
+  const phone = String(body.phone ?? '').trim();
   const fields = {};
   if (!login || login.length < 3 || login.length > 64) fields.login = 'Логин от 3 до 64 символов';
   if (!password || password.length < 6 || password.length > 200) fields.password = 'Пароль от 6 до 200 символов';
+  if (!email || email.length > 120) fields.email = 'Укажите корректный email';
+  if (!firstName || firstName.length > 120) fields.first_name = 'Укажите имя';
+  if (!lastName || lastName.length > 120) fields.last_name = 'Укажите фамилию';
+  if (!phone || phone.length > 32) fields.phone = 'Укажите телефон';
   if (Object.keys(fields).length) throw ApiError.validation(fields);
-  return { login, password };
+  return { login, password, email, firstName, lastName, phone };
 }
 
 function checkLimit(req, res, key, limiter) {
@@ -83,16 +91,33 @@ async function register(req, res) {
 
   registerLimiter.hit(key);
 
-  const { login, password } = readRegistration(req.body);
+  const { login, password, email, firstName, lastName, phone } = readRegistration(req.body);
   if (await usersRepo.findByLogin(login)) {
     throw ApiError.validation({ login: 'Пользователь с таким логином уже есть' });
   }
   const passwordHash = await bcrypt.hash(password, 10);
-  const id = await usersRepo.create({ login, passwordHash, role: 'editor' });
-  req.session.user = { id, login, role: 'editor' };
+  const id = await usersRepo.create({
+    login,
+    passwordHash,
+    email,
+    firstName,
+    lastName,
+    phone,
+    role: 'editor',
+  });
+  const user = {
+    id,
+    login,
+    email,
+    first_name: firstName,
+    last_name: lastName,
+    phone,
+    role: 'editor',
+  };
+  req.session.user = user;
   res.status(201).json({
     data: {
-      user: { id, login, role: 'editor' },
+      user,
       redirect: '/personal.html',
       csrf_token: req.session.csrfToken,
     },

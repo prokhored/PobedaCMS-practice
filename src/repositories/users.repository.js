@@ -17,10 +17,10 @@ async function touchLastLogin(id) {
   await query('UPDATE users SET last_login_at = NOW() WHERE id = ?', [id]);
 }
 
-async function create({ login, passwordHash, role = 'admin' }) {
+async function create({ login, passwordHash, email = null, firstName = null, lastName = null, phone = null, role = 'admin' }) {
   const result = await query(
-    'INSERT INTO users (login, password_hash, role) VALUES (?, ?, ?)',
-    [login, passwordHash, role],
+    'INSERT INTO users (login, password_hash, email, first_name, last_name, phone, role) VALUES (?, ?, ?, ?, ?, ?, ?)',
+    [login, passwordHash, email, firstName, lastName, phone, role],
   );
   return result.insertId;
 }

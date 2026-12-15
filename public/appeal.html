@@ -62,8 +62,16 @@
 <div id="appeal-result"></div>
 <form id="appeal-form" novalidate>
   <div class="form-field">
-    <label for="appeal-name">ФИО *</label>
-    <input type="text" id="appeal-name" name="full_name" maxlength="120" autocomplete="name" required>
+    <label for="appeal-name">Имя *</label>
+    <input type="text" id="appeal-name" name="first_name" maxlength="120" autocomplete="given-name" required>
+  </div>
+  <div class="form-field">
+    <label for="appeal-last-name">Фамилия *</label>
+    <input type="text" id="appeal-last-name" name="last_name" maxlength="120" autocomplete="family-name" required>
+  </div>
+  <div class="form-field">
+    <label for="appeal-email">Email</label>
+    <input type="email" id="appeal-email" name="email" maxlength="120" autocomplete="email">
   </div>
   <div class="form-field">
     <label for="appeal-phone">Телефон *</label>

@@ -1,4 +1,5 @@
 // Форма заявки жильца: список домов из API, счётчик символов и отправка POST.
+// Если пользователь авторизован, автозаполняет имя, фамилию, email и телефон.
 (function () {
   'use strict';
 
@@ -45,12 +46,40 @@
     }
   }
 
+  async function autofillFromSession() {
+    try {
+      const response = await fetch('/api/auth/me', {
+        credentials: 'same-origin',
+      });
+      const body = await response.json().catch(() => null);
+      
+      if (response.ok && body?.data?.user) {
+        const user = body.data.user;
+        const firstNameField = document.getElementById('appeal-name');
+        const lastNameField = document.getElementById('appeal-last-name');
+        const emailField = document.getElementById('appeal-email');
+        const phoneField = document.getElementById('appeal-phone');
+        
+        if (firstNameField && user.first_name) firstNameField.value = user.first_name;
+        if (lastNameField && user.last_name) lastNameField.value = user.last_name;
+        if (emailField && user.email) emailField.value = user.email;
+        if (phoneField && user.phone) phoneField.value = user.phone;
+      }
+    } catch {
+      // Нет сессии или ошибка — форма остаётся пустой
+    }
+  }
+
   async function submit(event) {
     event.preventDefault();
 
     const data = new FormData(form);
+    const firstName = String(data.get('first_name') || '').trim();
+    const lastName = String(data.get('last_name') || '').trim();
+    const fullName = `${firstName} ${lastName}`.trim();
+    
     const payload = {
-      full_name: String(data.get('full_name') || '').trim(),
+      full_name: fullName,
       phone: String(data.get('phone') || '').trim(),
       house_id: data.get('house_id') ? Number(data.get('house_id')) : null,
       address_text: String(data.get('address_text') || '').trim(),
@@ -102,6 +131,7 @@
 
   form?.addEventListener('submit', submit);
   loadHouses();
+  autofillFromSession();
 
   // Сообщение об ограничении длины — прямо в подсказке под полем.
   if (messageField) messageField.maxLength = MAX_LENGTH;
