@@ -142,9 +142,14 @@ async function logout(req, res) {
 }
 
 async function me(req, res) {
-  const user = req.session?.user;
-  if (!user) return res.status(401).json({ error: 'Не авторизован' });
-  res.json({ data: { user, csrf_token: req.session.csrfToken } });
+  const sessionUser = req.session?.user;
+  if (!sessionUser) return res.status(401).json({ error: 'Не авторизован' });
+  const fresh = await usersRepo.findById(sessionUser.id);
+  if (!fresh || !fresh.is_active) {
+    return res.status(401).json({ error: 'Не авторизован' });
+  }
+  req.session.user = publicUser(fresh);
+  res.json({ data: { user: req.session.user, csrf_token: req.session.csrfToken } });
 }
 
 function csrf(req, res) {

@@ -1,6 +1,6 @@
 const { query, queryOne } = require('../config/database');
 
-const PUBLIC_COLUMNS = 'u.id, u.login, u.role, u.is_active, u.created_at, u.last_login_at';
+const PUBLIC_COLUMNS = 'u.id, u.login, u.role, u.is_active, u.email, u.first_name, u.last_name, u.phone, u.created_at, u.last_login_at';
 
 function findByLogin(login) {
   return queryOne(
