@@ -111,7 +111,9 @@
       tabs.forEach((t) => t.classList.remove('active'));
       tab.classList.add('active');
       document.querySelectorAll('.tab-panel').forEach((p) => p.classList.remove('active'));
-      document.getElementById(tab.getAttribute('href').slice(1)).classList.add('active');
+      const panelId = tab.getAttribute('href').slice(1);
+      const panel = document.getElementById(panelId);
+      if (panel) panel.classList.add('active');
     });
   });
 })();
