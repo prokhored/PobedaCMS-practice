@@ -848,3 +848,87 @@ button:hover {
     margin-top: 10px;
   }
 }
+
+/* Профиль пользователя */
+.profile-card {
+  background: #fafafa;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  padding: 20px;
+  margin: 20px 0;
+}
+
+.profile-section {
+  margin-bottom: 25px;
+}
+
+.profile-section h3 {
+  margin-top: 0;
+  margin-bottom: 15px;
+  font-size: 16px;
+  border-bottom: 1px solid #ddd;
+  padding-bottom: 8px;
+}
+
+.profile-section:last-of-type {
+  margin-bottom: 25px;
+}
+
+.profile-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 0;
+  border-bottom: 1px solid #eee;
+}
+
+.profile-row:last-child {
+  border-bottom: none;
+}
+
+.profile-row label {
+  font-weight: bold;
+  color: #333;
+  flex-shrink: 0;
+  margin-right: 20px;
+  min-width: 120px;
+}
+
+.profile-row span {
+  color: #666;
+  word-break: break-word;
+  text-align: right;
+}
+
+.profile-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 25px;
+}
+
+.button {
+  display: inline-block;
+  padding: 10px 20px;
+  background: #dd0024;
+  color: white;
+  text-decoration: none;
+  border: none;
+  border-radius: 3px;
+  font-size: 14px;
+  cursor: pointer;
+  font-weight: bold;
+  transition: background 0.2s;
+}
+
+.button:hover {
+  background: #b5001d;
+  text-decoration: none;
+}
+
+.button-secondary {
+  background: #666;
+}
+
+.button-secondary:hover {
+  background: #555;
+}

@@ -113,9 +113,6 @@
     }
     if (!user) return;
 
-    const link = document.querySelector('#logged-as a');
-    if (link) link.textContent = user.login;
-
     const card = document.querySelector('.login-card');
     if (!card) return;
     card.textContent = '';

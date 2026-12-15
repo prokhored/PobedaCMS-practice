@@ -13,7 +13,15 @@ const registerLimiter = createLimiter({ windowMs: 10 * 60 * 1000, max: 3 });
 
 
 function publicUser(user) {
-  return { id: user.id, login: user.login, role: user.role };
+  return {
+    id: user.id,
+    login: user.login,
+    role: user.role,
+    email: user.email || null,
+    first_name: user.first_name || null,
+    last_name: user.last_name || null,
+    phone: user.phone || null,
+  };
 }
 
 function loginKey(req, login) {
@@ -76,10 +84,11 @@ async function login(req, res) {
   loginLimiter.reset(key);
   req.session.user = publicUser(user);
   await usersRepo.touchLastLogin(user.id);
+  ensureToken(req);
   res.json({
     data: {
       user: publicUser(user),
-      redirect: user.role === 'admin' ? '/admin/index.html' : '/personal.html',
+      redirect: user.role === 'admin' ? '/admin/index.html' : '/profile.html',
       csrf_token: req.session.csrfToken,
     },
   });
@@ -115,10 +124,11 @@ async function register(req, res) {
     role: 'editor',
   };
   req.session.user = user;
+  ensureToken(req);
   res.status(201).json({
     data: {
       user,
-      redirect: '/personal.html',
+      redirect: '/profile.html',
       csrf_token: req.session.csrfToken,
     },
   });
