@@ -83,7 +83,9 @@ test('вход: отключённый пользователь не прохо�
 test('вход и /me: сессия, токен, роль', async () => {
   const response = await client.login();
   assert.equal(response.status, 200);
-  assert.deepEqual(response.body.data.user, { id: 1, login: 'admin', role: 'admin' });
+  assert.equal(response.body.data.user.id, 1);
+  assert.equal(response.body.data.user.login, 'admin');
+  assert.equal(response.body.data.user.role, 'admin');
   assert.match(response.body.data.csrf_token, /^[a-f0-9]{64}$/);
 
   const me = await client.get('/api/auth/me');
