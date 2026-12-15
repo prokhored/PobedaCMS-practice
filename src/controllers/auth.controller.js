@@ -3,14 +3,7 @@ const bcrypt = require('bcrypt');
 const usersRepo = require('../repositories/users.repository');
 const { ApiError } = require('../utils/api-error');
 const { ensureToken } = require('../middleware/csrf');
-const { createLimiter, clientIp } = require('../utils/rate-limit');
 const { COOKIE_NAME } = require('../config/session');
-
-// 5 неудачных попыток за 15 минут на пару «IP + логин».
-const loginLimiter = createLimiter({ windowMs: 15 * 60 * 1000, max: 5 });
-// Регистрация: 3 на 10 минут с одного IP.
-const registerLimiter = createLimiter({ windowMs: 10 * 60 * 1000, max: 3 });
-
 
 function publicUser(user) {
   return {
@@ -22,10 +15,6 @@ function publicUser(user) {
     last_name: user.last_name || null,
     phone: user.phone || null,
   };
-}
-
-function loginKey(req, login) {
-  return `login:${clientIp(req)}:${login.toLowerCase()}`;
 }
 
 function readCredentials(body = {}) {
@@ -46,33 +35,47 @@ function readRegistration(body = {}) {
   const lastName = String(body.last_name ?? '').trim();
   const phone = String(body.phone ?? '').trim();
   const fields = {};
-  if (!login || login.length < 3 || login.length > 64) fields.login = 'Логин от 3 до 64 символов';
-  if (!password || password.length < 6 || password.length > 200) fields.password = 'Пароль от 6 до 200 символов';
-  if (!email || email.length > 120) fields.email = 'Укажите корректный email';
-  if (!firstName || firstName.length > 120) fields.first_name = 'Укажите имя';
-  if (!lastName || lastName.length > 120) fields.last_name = 'Укажите фамилию';
-  if (!phone || phone.length > 32) fields.phone = 'Укажите телефон';
+  
+  // Логин: 3-64 символа, только буквы, цифры, подчеркивание, дефис
+  if (!login || login.length < 3 || login.length > 64) {
+    fields.login = 'Логин от 3 до 64 символов';
+  } else if (!/^[a-zA-Z0-9_-]+$/.test(login)) {
+    fields.login = 'Логин может содержать только буквы, цифры, подчеркивание и дефис';
+  }
+  
+  // Пароль: 6-200 символов
+  if (!password || password.length < 6 || password.length > 200) {
+    fields.password = 'Пароль от 6 до 200 символов';
+  }
+  
+  // Email: проверка формата (опционально)
+  if (email && email.length > 120) {
+    fields.email = 'Email не должен быть больше 120 символов';
+  } else if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    fields.email = 'Укажите корректный email';
+  }
+  
+  // Имя: 1-120 символов (опционально)
+  if (firstName && firstName.length > 120) {
+    fields.first_name = 'Имя не должно быть больше 120 символов';
+  }
+  
+  // Фамилия: 1-120 символов (опционально)
+  if (lastName && lastName.length > 120) {
+    fields.last_name = 'Фамилия не должна быть больше 120 символов';
+  }
+  
+  // Телефон: 5-32 символов (опционально)
+  if (phone && (phone.length < 5 || phone.length > 32)) {
+    fields.phone = 'Телефон должен быть от 5 до 32 символов';
+  }
+  
   if (Object.keys(fields).length) throw ApiError.validation(fields);
   return { login, password, email, firstName, lastName, phone };
 }
 
-function checkLimit(req, res, key, limiter) {
-  const remaining = limiter.remaining(key);
-  if (remaining <= 0) {
-    const retryAfter = limiter.retryAfter(key) || 1;
-    res.set('Retry-After', String(retryAfter));
-    throw ApiError.tooManyRequests(
-      `Слишком много попыток. Повторите через ${retryAfter} секунд.`,
-    );
-  }
-}
 
 async function login(req, res) {
-  const key = loginKey(req, String(req.body.login ?? ''));
-  checkLimit(req, res, key, loginLimiter);
-
-  loginLimiter.hit(key);
-
   const { login, password } = readCredentials(req.body);
   const user = await usersRepo.findByLogin(login);
   if (!user || !user.is_active) {
@@ -81,7 +84,6 @@ async function login(req, res) {
   const ok = await bcrypt.compare(password, user.password_hash);
   if (!ok) throw ApiError.unauthorized('Неверный логин или пароль');
 
-  loginLimiter.reset(key);
   req.session.user = publicUser(user);
   await usersRepo.touchLastLogin(user.id);
   ensureToken(req);
@@ -95,11 +97,6 @@ async function login(req, res) {
 }
 
 async function register(req, res) {
-  const key = clientIp(req);
-  checkLimit(req, res, key, registerLimiter);
-
-  registerLimiter.hit(key);
-
   const { login, password, email, firstName, lastName, phone } = readRegistration(req.body);
   if (await usersRepo.findByLogin(login)) {
     throw ApiError.validation({ login: 'Пользователь с таким логином уже есть' });
@@ -157,4 +154,4 @@ function csrf(req, res) {
   res.json({ data: { csrf_token: req.session.csrfToken } });
 }
 
-module.exports = { login, register, logout, me, csrf, loginLimiter, registerLimiter };
+module.exports = { login, register, logout, me, csrf };

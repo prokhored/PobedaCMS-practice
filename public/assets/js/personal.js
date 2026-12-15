@@ -19,6 +19,13 @@
     }
   }
 
+  class RequestError extends Error {
+    constructor(message, fields) {
+      super(message);
+      this.fields = fields;
+    }
+  }
+
   async function request(method, path, body) {
     const url = new URL(API_ROOT + path, window.location.origin);
     const headers = { Accept: 'application/json' };
@@ -34,24 +41,34 @@
     try {
       response = await fetch(url, { method, headers, body: requestBody, credentials: 'same-origin' });
     } catch {
-      return showMessage('Не удалось связаться с сервером. Попробуйте позже.', true);
+      throw new RequestError('Не удалось связаться с сервером. Попробуйте позже.');
     }
     const payload = await response.json().catch(() => null);
     if (!response.ok) {
-      const error = payload && payload.error;
-      return showMessage((error && error.message) || 'Ошибка ' + response.status, true);
+      const error = (payload && payload.error) || {};
+      const message = typeof error === 'string' ? error : error.message;
+      throw new RequestError(message || 'Ошибка ' + response.status, error.fields);
     }
     return payload;
   }
 
-  function showMessage(text, isError) {
-    const box = document.createElement('div');
-    box.className = 'form-message' + (isError ? ' error' : '');
-    box.textContent = text;
-    const container = document.getElementById('content');
-    const old = container.querySelector('.form-message');
-    if (old) old.remove();
-    container.insertBefore(box, container.firstChild);
+  function showErrors(box, error) {
+    box.textContent = '';
+    const fields = error.fields && Object.values(error.fields).length ? error.fields : null;
+    if (fields) {
+      const title = document.createElement('div');
+      title.textContent = 'Проверьте заполнение полей:';
+      const list = document.createElement('ul');
+      Object.values(fields).forEach((text) => {
+        const item = document.createElement('li');
+        item.textContent = text;
+        list.appendChild(item);
+      });
+      box.append(title, list);
+    } else {
+      box.textContent = error.message || 'Не удалось. Попробуйте ещё раз.';
+    }
+    box.hidden = false;
   }
 
   function setBusy(button, busy) {
@@ -59,41 +76,39 @@
     button.textContent = busy ? 'Подождите…' : button.dataset.label;
   }
 
-  function initForm(formId, path, redirect) {
+  function initForm(formId, path) {
     const form = document.getElementById(formId);
     if (!form) return;
-    const errorBox = document.getElementById(formId + '-error');
+    const errorBox = document.getElementById(formId.replace('-form', '-error'));
     const button = form.querySelector('button[type="submit"]');
     if (button) button.dataset.label = button.textContent;
 
     form.addEventListener('submit', async (event) => {
       event.preventDefault();
-      if (errorBox) { errorBox.hidden = true; }
+      if (errorBox) errorBox.hidden = true;
       const login = form.login.value.trim();
       const password = form.password.value;
       if (!login || !password) {
-        if (errorBox) {
-          errorBox.textContent = 'Заполните логин и пароль.';
-          errorBox.hidden = false;
-        }
+        showErrors(errorBox, { fields: {
+          ...(login ? {} : { login: 'Укажите логин' }),
+          ...(password ? {} : { password: 'Укажите пароль' }),
+        } });
         return;
       }
+      const body = {};
+      new FormData(form).forEach((value, key) => {
+        body[key] = String(value).trim();
+      });
+      body.password = password;
       setBusy(button, true);
-      const result = await request('POST', path, { login, password });
-      setBusy(button, false);
-      const data = result && result.data ? result.data : result;
-      if (data && data.csrf_token) {
-        csrfToken = data.csrf_token;
-      }
-      if (data && data.redirect) {
-        window.location.replace(data.redirect);
-      } else if (data) {
-        showMessage('Готово.', false);
-      } else {
-        if (errorBox) {
-          errorBox.textContent = 'Не удалось. Попробуйте ещё раз.';
-          errorBox.hidden = false;
-        }
+      try {
+        const result = await request('POST', path, body);
+        const data = result.data || result;
+        if (data.csrf_token) csrfToken = data.csrf_token;
+        window.location.replace(data.redirect || '/profile.html');
+      } catch (error) {
+        setBusy(button, false);
+        showErrors(errorBox, error);
       }
     });
   }
@@ -125,17 +140,24 @@
     logout.type = 'button';
     logout.className = 'button';
     logout.textContent = 'Выйти';
+    const errorBox = document.createElement('p');
+    errorBox.className = 'form-message error';
+    errorBox.hidden = true;
     logout.addEventListener('click', async () => {
-      const result = await request('POST', '/auth/logout', {});
-      if (result) window.location.replace('/personal.html');
+      try {
+        await request('POST', '/auth/logout', {});
+        window.location.replace('/personal.html');
+      } catch (error) {
+        showErrors(errorBox, error);
+      }
     });
 
-    card.append(title, text, logout);
+    card.append(title, text, logout, errorBox);
   }
 
   fetchCsrf().then(() => {
-    initForm('login-form', '/auth/login', '/');
-    initForm('register-form', '/auth/register', '/');
+    initForm('login-form', '/auth/login');
+    initForm('register-form', '/auth/register');
     showSession();
   });
 

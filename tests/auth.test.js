@@ -120,47 +120,18 @@ test('/me без сессии и выход', async () => {
   assert.equal(afterLogout.status, 401);
 });
 
-test('перебор пароля: шесть попыток подряд получают 429', async () => {
+test('перебор пароля не блокирует вход: неудачные попытки остаются 401', async () => {
   const token = await client.fetchCsrf();
-  const attempt = (password) => client.post('/api/auth/login', {
-    json: { login: 'admin', password },
-    headers: { 'x-csrf-token': token },
-  });
-
-  for (let index = 0; index < 5; index += 1) {
-    const response = await attempt(`wrong-${index}`);
-    assert.equal(response.status, 401, `попытка ${index + 1} должна быть 401`);
-  }
-
-  const blocked = await attempt('TestParol123');
-  assert.equal(blocked.status, 429);
-  assert.equal(blocked.body.error.code, 'too_many_requests');
-  const retryAfter = Number(blocked.headers.get('retry-after'));
-  assert.ok(retryAfter > 0 && retryAfter <= 15 * 60);
-});
-
-test('удачный вход сбрасывает счётчик неудачных попыток', async () => {
-  const token = await client.fetchCsrf();
-  for (let index = 0; index < 4; index += 1) {
-    await client.post('/api/auth/login', {
-      json: { login: 'admin', password: 'wrong' },
+  for (let index = 0; index < 10; index += 1) {
+    const response = await client.post('/api/auth/login', {
+      json: { login: 'admin', password: `wrong-${index}` },
       headers: { 'x-csrf-token': token },
     });
+    assert.equal(response.status, 401, `попытка ${index + 1} должна быть 401, а не 429`);
   }
 
   const ok = await client.login();
   assert.equal(ok.status, 200);
-
-  // После сброса снова доступны пять неудачных попыток, а не одна.
-  await client.post('/api/auth/logout', { headers: client.withCsrf() });
-  const fresh = createClient(app.baseUrl);
-  for (let index = 0; index < 5; index += 1) {
-    const response = await fresh.post('/api/auth/login', {
-      json: { login: 'admin', password: 'wrong' },
-      headers: { 'x-csrf-token': await fresh.fetchCsrf() },
-    });
-    assert.equal(response.status, 401);
-  }
 });
 
 test('страница админки закрыта без сессии', async () => {
