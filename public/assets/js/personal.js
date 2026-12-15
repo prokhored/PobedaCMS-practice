@@ -98,9 +98,48 @@
     });
   }
 
+  async function showSession() {
+    let user;
+    try {
+      const response = await fetch(new URL(API_ROOT + '/auth/me', window.location.origin), {
+        headers: { Accept: 'application/json' },
+        credentials: 'same-origin',
+      });
+      if (!response.ok) return;
+      const payload = await response.json();
+      user = payload.data && payload.data.user;
+    } catch {
+      return;
+    }
+    if (!user) return;
+
+    const link = document.querySelector('#logged-as a');
+    if (link) link.textContent = user.login;
+
+    const card = document.querySelector('.login-card');
+    if (!card) return;
+    card.textContent = '';
+
+    const title = document.createElement('h2');
+    title.textContent = 'Вы вошли';
+    const text = document.createElement('p');
+    text.textContent = 'Логин: ' + user.login;
+    const logout = document.createElement('button');
+    logout.type = 'button';
+    logout.className = 'button';
+    logout.textContent = 'Выйти';
+    logout.addEventListener('click', async () => {
+      const result = await request('POST', '/auth/logout', {});
+      if (result) window.location.replace('/personal.html');
+    });
+
+    card.append(title, text, logout);
+  }
+
   fetchCsrf().then(() => {
     initForm('login-form', '/auth/login', '/');
     initForm('register-form', '/auth/register', '/');
+    showSession();
   });
 
   // переключение вкладок
