@@ -1,0 +1,19 @@
+node_modules/
+.env
+.env.local
+.env.*.local
+
+# загруженные пользователями файлы не коммитим,
+# но демонстрационные документы идут в репозитории вместе с сидами
+uploads/*
+!uploads/.gitkeep
+!uploads/demo/
+
+*.log
+npm-debug.log*
+.DS_Store
+text.txt
+prompt-practice.md 
+prompt.txt
+README.md
+tmp/

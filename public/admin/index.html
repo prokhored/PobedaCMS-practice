@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Панель управления — УК «Победа»</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="stylesheet" href="/admin/assets/admin.css">
+</head>
+<body>
+<div class="adm">
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <a href="/admin/index.html">УК <span>«Победа»</span><small>Панель управления сайтом</small></a>
+    </div>
+
+    <nav class="sidebar-nav" id="sidebar-nav">
+      <a href="#/news" data-view="news"><span class="nav-icon">▤</span>Новости</a>
+      <a href="#/houses" data-view="houses"><span class="nav-icon">⌂</span>Дома</a>
+      <a href="#/documents" data-view="documents"><span class="nav-icon">▦</span>Документы</a>
+      <a href="#/appeals" data-view="appeals"><span class="nav-icon">✉</span>Заявки</a>
+    </nav>
+
+    <div class="sidebar-user">
+      <strong id="current-user">—</strong>
+      <button type="button" id="logout">Выйти</button>
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <h1 id="view-title">Новости</h1>
+      <div class="topbar-actions" id="view-actions"></div>
+    </header>
+    <main class="content" id="view-root"></main>
+  </div>
+</div>
+
+<script src="/admin/assets/core.js"></script>
+<script src="/admin/assets/views/news.js"></script>
+<script src="/admin/assets/views/houses.js"></script>
+<script src="/admin/assets/views/documents.js"></script>
+<script src="/admin/assets/views/appeals.js"></script>
+<script src="/admin/assets/admin.js"></script>
+</body>
+</html>
