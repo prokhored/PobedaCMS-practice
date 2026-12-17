@@ -449,7 +449,7 @@
     ApiError,
     api: {
       request,
-      get: (path, options) => request('GET', path, options),
+      get: (path, params) => request('GET', path, { params }),
       post: (path, json, options) => request('POST', path, { ...options, json }),
       put: (path, json, options) => request('PUT', path, { ...options, json }),
       del: (path, options) => request('DELETE', path, options),
