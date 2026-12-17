@@ -74,7 +74,7 @@
 
     for (let page = 1; page <= meta.pages; page += 1) {
       // На длинных списках показываем первую, последнюю и соседей текущей страницы.
-      const far = Math.abs(page - meta.page) > 2 && page !== 1 && page !== meta.pages;
+      const far = Math.abs(page - meta.page) > 2 && page !== 1 && page !== meta.pages;  
       if (far) {
         if (paginationBox.lastChild?.textContent !== '…') {
           paginationBox.appendChild(el('span', { class: 'gap', text: '…' }));

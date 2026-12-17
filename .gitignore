@@ -13,3 +13,7 @@ uploads/*
 npm-debug.log*
 .DS_Store
 text.txt
+prompt-practice.md 
+prompt.txt
+README.md
+tmp/
